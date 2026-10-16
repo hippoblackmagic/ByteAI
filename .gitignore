@@ -1,0 +1,52 @@
+﻿# Secrets and environment configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python virtual environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+frontend/**/node_modules/
+frontend/**/dist/
+
+# Local AI memory and user data
+memory.json
+**/memory.json
+files/
+**/files/
+
+# Generated documents
+*.pdf
+*.xlsx
+*.xls
+*.docx
+*.pptx
+
+# Logs and local databases
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# Local configuration and credentials
+*.pem
+*.key
+secrets/
+credentials/
+
+# Private file memory
+file_memory.json
+**/file_memory.json
+
+# Private file memory
+file_memory.json
+**/file_memory.json
