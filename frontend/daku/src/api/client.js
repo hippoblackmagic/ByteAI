@@ -3,7 +3,10 @@ export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
 export class ApiError extends Error {
   constructor(kind, message, detail) { super(message); this.kind = kind; this.detail = detail; }
 }
-export const baseUrl = () => loadSettings().backendUrl.replace(/\/$/, "");
+const configuredBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").trim();
+
+export const baseUrl = () =>
+  (configuredBaseUrl || loadSettings().backendUrl || "").replace(/\/$/, "");
 // The ONLY place that calls fetch.
 export async function request(path, { method = "GET", body, signal, form } = {}) {
   let res;
