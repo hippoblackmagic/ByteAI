@@ -128,11 +128,12 @@ export default function Composer({
   const [text, setText] = useState("");
   const [files, setFiles] = useState([]);
   const [drag, setDrag] = useState(false);
+  const [thinking, setThinking] = useState(false);
 
   const submit = () => {
     if (!text.trim() || busy) return;
 
-    onSend(text.trim(), files);
+    onSend(text.trim(), files, thinking);
 
     setText("");
     setFiles([]);
@@ -183,6 +184,24 @@ export default function Composer({
         </div>
       )}
 
+      <div className="composer-options">
+        <button
+          type="button"
+          className={"thinking-toggle" + (thinking ? " active" : "")}
+          aria-pressed={thinking}
+          title="Use deeper reasoning and automatic answer formatting"
+          onClick={() => setThinking((enabled) => !enabled)}
+          disabled={busy}
+        >
+          <span aria-hidden="true">🧠</span>
+          <span>Thinking</span>
+          <span className="thinking-state">{thinking ? "On" : "Off"}</span>
+        </button>
+        <span className="thinking-hint">
+          {thinking ? "Deeper analysis · structured answers" : "Standard responses"}
+        </span>
+      </div>
+
       <div className="row">
         <AttachmentButton onFiles={add} />
 
@@ -225,5 +244,5 @@ export default function Composer({
         )}
       </div>
     </div>
-  );
+  )
 }

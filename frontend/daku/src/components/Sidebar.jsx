@@ -3,6 +3,7 @@ import { TOOLS } from "../config/tools.js";
 
 const ago = (t) => {
   const m = Math.round((Date.now() - t) / 60000);
+
   return m < 1
     ? "now"
     : m < 60
@@ -35,12 +36,9 @@ export function ChatHistory({
         const title = chat.title || "";
 
         const messages = (chat.messages || [])
-          .map((m) => {
-            return [
-              m.text || "",
-              m.result?.message || "",
-            ].join(" ");
-          })
+          .map((m) =>
+            [m.text || "", m.result?.message || ""].join(" ")
+          )
           .join(" ");
 
         return `${title} ${messages}`
@@ -97,6 +95,81 @@ export function ChatHistory({
   );
 }
 
+function VoiceTranscriptHistory({
+  transcripts = [],
+  onDelete,
+}) {
+  const [expandedId, setExpandedId] = useState(null);
+
+  return (
+    <section className="voice-transcript-history">
+      <h3>Voice Transcripts</h3>
+
+      {transcripts.length === 0 ? (
+        <div className="empty-search">
+          No saved voice transcripts yet.
+        </div>
+      ) : (
+        transcripts.map((transcript) => (
+          <div className="transcript-item" key={transcript.id}>
+            <div className="transcript-heading">
+              <button
+                className="transcript-open"
+                onClick={() =>
+                  setExpandedId(
+                    expandedId === transcript.id
+                      ? null
+                      : transcript.id
+                  )
+                }
+              >
+                <span>▤</span>
+                <span className="t">
+                  {transcript.title}
+                </span>
+              </button>
+
+              <button
+                className="ghost sm del"
+                aria-label="Delete transcript"
+                onClick={() => onDelete(transcript.id)}
+              >
+                ✕
+              </button>
+            </div>
+
+            {expandedId === transcript.id && (
+              <div className="transcript-content">
+                {transcript.messages.map((message) => (
+                  <div
+                    key={message.id}
+                    className="transcript-message"
+                  >
+                    <strong>
+                      {message.role === "user"
+                        ? "You"
+                        : "VOLVOX"}
+                    </strong>
+                    <p>{message.text}</p>
+                  </div>
+                ))}
+
+                {transcript.messages.length === 0 && (
+                  <p>No messages saved.</p>
+                )}
+              </div>
+            )}
+
+            <span className="d transcript-date">
+              {ago(transcript.createdAt)}
+            </span>
+          </div>
+        ))
+      )}
+    </section>
+  );
+}
+
 export function ToolList({ tool, onSelect }) {
   return (
     <div className="tools">
@@ -118,7 +191,13 @@ export function ToolList({ tool, onSelect }) {
   );
 }
 
-export default function Sidebar({ open, onClose, chat }) {
+export default function Sidebar({
+  open,
+  onClose,
+  chat,
+  transcripts,
+  onDeleteTranscript,
+}) {
   return (
     <>
       {open && <div className="scrim" onClick={onClose} />}
@@ -139,6 +218,11 @@ export default function Sidebar({ open, onClose, chat }) {
             onClose();
           }}
           onDelete={chat.remove}
+        />
+
+        <VoiceTranscriptHistory
+          transcripts={transcripts}
+          onDelete={onDeleteTranscript}
         />
 
         <ToolList
